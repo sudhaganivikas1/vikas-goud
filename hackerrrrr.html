@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Finance Manager</title>
+  <style>
+    /* Theme variables */
+    :root {
+      --bg-color: #f4f7fb;
+      --text-color: #333;
+      --header-bg: #4e73df;
+      --nav-bg: #2e59d9;
+      --card-bg: #fff;
+      --footer-bg: #4e73df;
+      --alert-bg: #f6c23e;
+    }
+
+    body.dark-mode {
+      --bg-color: #1e1e2f;
+      --text-color: #f0f0f0;
+      --header-bg: #2d2d44;
+      --nav-bg: #3a3a5c;
+      --card-bg: #2b2b3d;
+      --footer-bg: #2d2d44;
+      --alert-bg: #ffcc00;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      background: var(--bg-color);
+      color: var(--text-color);
+      transition: background 0.3s, color 0.3s;
+    }
+
+    /* Header */
+    header {
+      background: var(--header-bg);
+      color: white;
+      padding: 15px;
+      text-align: center;
+      position: relative;
+    }
+
+    /* Profile top right */
+    .profile {
+      position: absolute;
+      right: 20px;
+      top: 15px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .profile img {
+      width: 35px;
+      height: 35px;
+      border-radius: 50%;
+      border: 2px solid white;
+    }
+    .logout-btn, .darkmode-btn {
+      background: #f6c23e;
+      border: none;
+      padding: 5px 10px;
+      border-radius: 5px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: background 0.3s;
+    }
+    .logout-btn:hover, .darkmode-btn:hover {
+      background: #e0a800;
+    }
+
+    /* Menu button top left */
+    .menu-btn {
+      position: absolute;
+      left: 20px;
+      top: 15px;
+      background: #f6c23e;
+      border: none;
+      padding: 8px 12px;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 18px;
+      font-weight: bold;
+      transition: background 0.3s;
+    }
+    .menu-btn:hover {
+      background: #e0a800;
+    }
+
+    /* Navigation */
+    nav {
+      background: var(--nav-bg);
+      padding: 10px;
+      text-align: center;
+      display: none; /* Hidden until menu clicked */
+    }
+    nav a {
+      color: white;
+      margin: 0 15px;
+      text-decoration: none;
+      font-weight: bold;
+      transition: color 0.3s, transform 0.3s;
+    }
+    nav a:hover {
+      text-decoration: underline;
+      color: #f6c23e;
+      transform: scale(1.1);
+    }
+
+    /* Container grid */
+    .container {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+      padding: 20px;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--card-bg);
+      border-radius: 10px;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+      padding: 20px;
+      transition: transform 0.3s ease, box-shadow 0.3s ease, background 0.3s;
+    }
+    .card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+    }
+    .card h2 {
+      margin-top: 0;
+      color: #4e73df;
+    }
+    body.dark-mode .card h2 {
+      color: #f6c23e;
+    }
+
+    /* Alerts */
+    .alert {
+      background: var(--alert-bg);
+      padding: 10px;
+      border-radius: 5px;
+      color: #333;
+      font-weight: bold;
+      margin-top: 10px;
+    }
+
+    /* Footer */
+    footer {
+      text-align: center;
+      padding: 15px;
+      background: var(--footer-bg);
+      color: white;
+      margin-top: 20px;
+      transition: background 0.3s;
+    }
+
+    /* Login Page */
+    #login-page {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      background: url("https://sp.yimg.com/ib/th/id/OIP.4oclf4oXlucg3T9E7SqOawHaE7?pid=Api&w=148&h=148&c=7&dpr=2&rs=1") no-repeat center center/cover;
+    }
+    #login-box {
+      background: rgba(255,255,255,0.9);
+      padding: 30px;
+      border-radius: 10px;
+      box-shadow: 0 6px 12px rgba(0,0,0,0.2);
+      width: 300px;
+      text-align: center;
+      animation: fadeIn 1s ease-in;
+    }
+    #login-box h2 {
+      margin-bottom: 20px;
+      color: #4e73df;
+    }
+    #login-box input {
+      width: 90%;
+      padding: 10px;
+      margin: 10px 0;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+    }
+    #login-box button {
+      background: #4edf8b;
+      color: rgb(241, 40, 40);
+      padding: 10px;
+      width: 100%;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: background 0.3s, transform 0.2s;
+    }
+    #login-box button:hover {
+      background: #2ed956;
+      transform: scale(1.05);
+    }
+
+    /* Hide dashboard until login */
+    #dashboard {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Login Page -->
+  <div id="login-page">
+    <div id="login-box">
+      <h2>🔐 Login</h2>
+      <input type="text" id="username" placeholder="Username">
+      <input type="password" id="password" placeholder="Password">
+      <button onclick="login()">Login</button>
+      <p id="error" style="color:red; display:none;">Invalid credentials!</p>
+    </div>
+  </div>
+
+  <!-- Dashboard -->
+  <div id="dashboard" class="fade-in">
+    <header>
+      <button class="menu-btn" onclick="toggleMenu()">☰</button>
+      <h1>📊 Student Finance Manager</h1>
+      <p>Your smart financial planning tool</p>
+      <div class="profile">
+        <button class="darkmode-btn" onclick="toggleDarkMode()">🌙</button>
+        <img src="" alt="Profile">
+        <button class="logout-btn" onclick="logout()">Logout</button>
+      </div>
+    </header>
+
+    <nav id="nav">
+      <a href="#">Dashboard</a>
+      <a href="#">Expenses</a>
+      <a href="#">Goals</a>
+      <a href="#">Alerts</a>
+    </nav>
+
+    <div class="container">
+      <!-- Expense Categorization -->
+      <div class="card">
+        <h2>Expense Categorization</h2>
+        <ul>
+          <li>🍔 Food: $120</li>
+          <li>🚍 Travel: $60</li>
+          <li>🏠 Rent: $300</li>
+          <li>📚 Books: $45</li>
+        </ul>
+      </div>
+
+      <!-- Predictive Spending -->
+      <div class="card">
+        <h2>Predictive Spending Analysis</h2>
+        <p>Based on your past 3 months, you are likely to spend:</p>
+        <ul>
+          <li>Food: ~$150</li>
+          <li>Travel: ~$80</li>
+          <li>Rent: ~$300</li>
+        </ul>
+      </div>
+
+      <!-- Goal Tracking -->
+      <div class="card">
+        <h2>Goal Tracking</h2>
+        <p>🎯 Saving for: Europe Trip</p>
+        <p>Progress: $200 / $1000</p>
+        <progress value="200" max="1000"></progress>
+      </div>
+
+      <!-- Budget Alerts -->
+      <div class="card">
+        <h2>Budget Alerts</h2>
+        <div class="alert">⚠️ You are close to exceeding your Food budget!</div>
+        <div class="alert">✅ Rent payment recorded successfully.</div>
+      </div>
+    </div>
+
+    <footer>
+      <p>Made with ❤️ at Hackathon 2025</p>
+    </footer>
+  </div>
+
+  <script>
+    function login() {
+      let user = document.getElementById("username").value;
+      let pass = document.getElementById("password").value;
+      if(user === "vikas goud" && pass === "1234567890") {
+        document.getElementById("login-page").style.display = "none";
+        document.getElementById("dashboard").style.display = "block";
+      } else {
+        document.getElementById("error").style.display = "block";
+      }
+    }
+    function logout() {
+      document.getElementById("dashboard").style.display = "none";
+      document.getElementById("login-page").style.display = "flex";
+      document.getElementById("username").value = "";
+      document.getElementById("password").value = "";
+    }
+    function toggleDarkMode() {
+      document.body.classList.toggle("dark-mode");
+    }
+    function toggleMenu() {
+      let nav = document.getElementById("nav");
+      nav.style.display = (nav.style.display === "block") ? "none" : "block";
+    }
+  </script>
+
+</body>
+</html>
